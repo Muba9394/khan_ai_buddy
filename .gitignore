@@ -1,0 +1,7 @@
+.pio/
+.vscode/
+src/secrets.h
+platformio_local*.ini
+*.bak
+*.bak2
+*.bak_*

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>Khan Buddy Dashboard</title>
+<style>
+:root{--bg:#0b1020;--card:#141b2f;--card2:#1b2440;--line:#27315290;--tx:#eef2ff;--mu:#93a0c4;--a:#7c5cff;--b:#22d3ee;--ok:#34d399;--bad:#fb7185}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#2a1f6b55,transparent),radial-gradient(700px 400px at -10% 10%,#0e4a6a55,transparent),var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px 14px 90px;max-width:520px;margin:auto}
+.top{display:flex;align-items:center;gap:12px;margin:4px 0 16px}
+.face{width:54px;height:54px;border-radius:16px;background:#05080f;border:2px solid #2d3a66;display:grid;place-items:center;box-shadow:0 0 18px #22d3ee33}
+.face svg{width:36px;height:36px}
+.top h1{font-size:21px;margin:0;letter-spacing:.2px}
+.top p{margin:2px 0 0;color:var(--mu);font-size:13px}
+.sec{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);margin:18px 4px 8px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;padding:10px 6px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(160deg,var(--card2),var(--card));color:var(--tx);font-size:14px;font-weight:600;cursor:pointer}
+.tile .e{font-size:26px;line-height:1}
+.tile small{font-weight:400;color:var(--mu);font-size:11px}
+.tile:active{transform:scale(.96);background:var(--a)}
+.tile.red{background:linear-gradient(160deg,#4a1d2c,#2c1220);border-color:#6b2a40}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+input[type=text],input[type=time],input[type=number],input[type=password]{width:100%;padding:13px 14px;border-radius:12px;border:1px solid #2d3a66;background:#0a0f1d;color:var(--tx);font-size:16px;margin-bottom:10px;outline:none}
+input:focus{border-color:var(--b)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{padding:13px;border-radius:12px;border:1px solid #2d3a66;background:var(--card2);color:var(--tx);font-size:15px;font-weight:600;cursor:pointer}
+.btn.pri{border:0;background:linear-gradient(90deg,var(--a),var(--b));color:#fff}
+.btn:active{filter:brightness(1.3)}
+.chk{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:14px;margin:0 0 12px}
+.chk input{width:20px;height:20px;accent-color:var(--a)}
+details{margin-top:18px}
+summary{cursor:pointer;color:var(--mu);font-size:13px;letter-spacing:.1em;text-transform:uppercase;padding:6px 4px}
+.note{color:var(--mu);font-size:12px;margin:6px 2px 0}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(492px,calc(100% - 28px));padding:13px 16px;border-radius:14px;background:#05080f;border:1px solid #2d3a66;font-size:14px;box-shadow:0 8px 30px #000a;z-index:9}
+#toast.ok{border-color:var(--ok);color:var(--ok)} #toast.bad{border-color:var(--bad);color:var(--bad)}
+a{color:var(--b)}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="face"><svg viewBox="0 0 36 36"><circle cx="11" cy="14" r="4" fill="#22d3ee"/><circle cx="25" cy="14" r="4" fill="#22d3ee"/><path d="M10 25q8 7 16 0" stroke="#22d3ee" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div>
+  <div><h1>Khan Buddy</h1><p>Un desk buddy-a phone-la irundhu control pannu</p></div>
+</div>
+
+<div class="sec">Quick</div>
+<div class="grid">
+  <button class="tile" data-cmd="timer: 5"><span class="e">⏱️</span>5 min<small>timer</small></button>
+  <button class="tile" data-cmd="timer: 10"><span class="e">⏱️</span>10 min<small>timer</small></button>
+  <button class="tile" data-cmd="timer: 25"><span class="e">🍅</span>25 min<small>focus</small></button>
+  <button class="tile" data-cmd="lock: on"><span class="e">🔒</span>Lock<small>on</small></button>
+  <button class="tile" data-cmd="lock: off"><span class="e">🔓</span>Unlock<small>off</small></button>
+  <button class="tile red" data-cmd="alarm: off"><span class="e">🔕</span>Stop all<small>alarm + timer</small></button>
+  <button class="tile" data-cmd="water: on"><span class="e">💧</span>Water<small>reminders on</small></button>
+  <button class="tile" data-cmd="water: off"><span class="e">🚫</span>Water<small>reminders off</small></button>
+  <button class="tile red" data-cmd="timer: off"><span class="e">✖️</span>Cancel<small>timer</small></button>
+</div>
+
+<div class="sec">Custom timer</div>
+<div class="card"><div class="two" style="grid-template-columns:2fr 1fr"><input id="tmin" type="number" min="1" max="600" placeholder="minutes" style="margin:0"><button id="tgo" class="btn pri">Start</button></div></div>
+
+<div class="sec">Alarm / Reminder</div>
+<div class="card">
+  <input id="at" type="time">
+  <input id="atx" type="text" placeholder="text (optional)" maxlength="21">
+  <label class="chk"><input id="daily" type="checkbox"> Every day</label>
+  <div class="two"><button id="alarm" class="btn pri">⏰ Set alarm</button><button id="remind" class="btn">📝 Reminder</button></div>
+  <div class="note">Buddy-la max 4. Restart pannaa pogum.</div>
+</div>
+
+<div class="sec">Message</div>
+<div class="card">
+  <input id="mt" type="text" placeholder="title (optional)" maxlength="20">
+  <input id="mm" type="text" placeholder="Buddy screen-la enna kaattanum?">
+  <button id="msg" class="btn pri" style="width:100%">Send to Buddy</button>
+</div>
+
+<details>
+  <summary>Setup + location</summary>
+  <div class="card" style="margin-top:8px">
+    <input id="topic" type="password" placeholder="ntfy topic (secret)" autocomplete="off">
+    <input id="tok" type="password" placeholder="ntfy access token (only if 403)" autocomplete="off">
+    <div class="two"><button id="save" class="btn pri">Save topic</button><button id="test" class="btn">Test</button></div>
+    <div class="note">Topic un browser-la mattum save aagum. Yaarukum anuppaadhinga.</div>
+    <div style="height:14px"></div>
+    <input id="loc" type="text" placeholder="13.08, 80.27, Chennai">
+    <button id="locgo" class="btn" style="width:100%">📍 Send location</button>
+    <div class="note">Weather + prayer times indha idathukku maarum.</div>
+  </div>
+</details>
+<div class="note" style="margin-top:14px">Message ntfy.sh vazhiya pogum. Bank / OTP anuppaadhinga.</div>
+<div id="toast">Ready. Mudhalla Setup-la topic save pannu.</div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var topic="";
+var tok="";
+try{topic=localStorage.getItem("buddy_topic")||"";tok=localStorage.getItem("buddy_tok")||""}catch(e){}
+$("topic").value=topic;$("tok").value=tok;
+if(!topic){document.querySelector("details").open=true}else{$("toast").textContent="Ready."}
+function say(t,c){var s=$("toast");s.textContent=t;s.className=c||""}
+async function send(text,title){
+  topic=$("topic").value.trim();
+  if(!topic){document.querySelector("details").open=true;say("Mudhalla topic save pannu.","bad");return}
+  var base="https://ntfy.sh/"+encodeURIComponent(topic);
+  var g=base+"/publish?message="+encodeURIComponent(text)+(title?("&title="+encodeURIComponent(title)):"");
+  var t=$("toast");
+  if(location.protocol==="https:"){            // normal way: works from an https site (e.g. GitHub Pages)
+    say("Anuppuren...");
+    try{
+      var tk=$("tok").value.trim();
+      var h={};if(tk)h["Authorization"]="Bearer "+tk;
+      var r=await fetch(base+(title?("?title="+encodeURIComponent(title)):""),{method:"POST",body:text,headers:h});
+      if(r.ok){say("\u2713 Sent: "+text,"ok")}else{var b="";try{b=await r.text()}catch(x){}say("Error "+r.status+" "+b.slice(0,90),"bad")}
+    }catch(e){say("Network error: "+String(e&&e.message||e),"bad")}
+    return;
+  }
+  var w=null;                                  // opened from a file: popup fallback
+  try{w=window.open(g,"ntfypub","width=340,height=220")}catch(e){}
+  if(w){setTimeout(function(){try{w.close()}catch(x){}},2500);t.className="ok";t.textContent="\u2713 Popup anuppiten: "+text}
+  else{t.className="bad";t.innerHTML='Popup block. <a href="'+g+'" target="_blank" rel="noopener">Idha tap pannu</a>.'}
+}
+$("save").onclick=function(){topic=$("topic").value.trim();try{localStorage.setItem("buddy_topic",topic);localStorage.setItem("buddy_tok",$("tok").value.trim());say("✓ Saved.","ok")}catch(e){say("Save aagala, irundhaalum use pannalam.","bad")}};
+$("test").onclick=function(){send("Dashboard connected","Dashboard")};
+document.querySelectorAll("[data-cmd]").forEach(function(b){b.onclick=function(){send(b.getAttribute("data-cmd"))}});
+$("tgo").onclick=function(){var n=parseInt($("tmin").value,10);if(!(n>=1&&n<=600)){say("1 to 600 minutes.","bad");return}send("timer: "+n)};
+function hm(){var v=$("at").value;if(!v){say("Time select pannu.","bad");return null}return v.replace(/^0/,"")}
+$("alarm").onclick=function(){var t=hm();if(!t)return;send("alarm: "+t+($("daily").checked?" daily":"")+" "+$("atx").value.trim())};
+$("remind").onclick=function(){var t=hm();if(!t)return;send("remind: "+t+($("daily").checked?" daily":"")+" "+$("atx").value.trim())};
+$("msg").onclick=function(){var m=$("mm").value.trim();if(!m){say("Message ezhudhu.","bad");return}
+  if(/^(timer|alarm|remind|lock|water|loc):/i.test(m)){say("Idhu command maadhiri irukku. Mela buttons use pannu.","bad");return}
+  send(m,$("mt").value.trim()||undefined)};
+$("locgo").onclick=function(){var l=$("loc").value.trim();if(!l){say("lat, lon ezhudhu.","bad");return}send("loc: "+l)};
+</script>
+</body>
+</html>
