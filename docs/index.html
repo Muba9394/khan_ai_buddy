@@ -1,137 +1,23 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1020">
-<title>Khan Buddy Dashboard</title>
-<style>
-:root{--bg:#0b1020;--card:#141b2f;--card2:#1b2440;--line:#27315290;--tx:#eef2ff;--mu:#93a0c4;--a:#7c5cff;--b:#22d3ee;--ok:#34d399;--bad:#fb7185}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#2a1f6b55,transparent),radial-gradient(700px 400px at -10% 10%,#0e4a6a55,transparent),var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px 14px 90px;max-width:520px;margin:auto}
-.top{display:flex;align-items:center;gap:12px;margin:4px 0 16px}
-.face{width:54px;height:54px;border-radius:16px;background:#05080f;border:2px solid #2d3a66;display:grid;place-items:center;box-shadow:0 0 18px #22d3ee33}
-.face svg{width:36px;height:36px}
-.top h1{font-size:21px;margin:0;letter-spacing:.2px}
-.top p{margin:2px 0 0;color:var(--mu);font-size:13px}
-.sec{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);margin:18px 4px 8px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;padding:10px 6px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(160deg,var(--card2),var(--card));color:var(--tx);font-size:14px;font-weight:600;cursor:pointer}
-.tile .e{font-size:26px;line-height:1}
-.tile small{font-weight:400;color:var(--mu);font-size:11px}
-.tile:active{transform:scale(.96);background:var(--a)}
-.tile.red{background:linear-gradient(160deg,#4a1d2c,#2c1220);border-color:#6b2a40}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
-input[type=text],input[type=time],input[type=number],input[type=password]{width:100%;padding:13px 14px;border-radius:12px;border:1px solid #2d3a66;background:#0a0f1d;color:var(--tx);font-size:16px;margin-bottom:10px;outline:none}
-input:focus{border-color:var(--b)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.btn{padding:13px;border-radius:12px;border:1px solid #2d3a66;background:var(--card2);color:var(--tx);font-size:15px;font-weight:600;cursor:pointer}
-.btn.pri{border:0;background:linear-gradient(90deg,var(--a),var(--b));color:#fff}
-.btn:active{filter:brightness(1.3)}
-.chk{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:14px;margin:0 0 12px}
-.chk input{width:20px;height:20px;accent-color:var(--a)}
-details{margin-top:18px}
-summary{cursor:pointer;color:var(--mu);font-size:13px;letter-spacing:.1em;text-transform:uppercase;padding:6px 4px}
-.note{color:var(--mu);font-size:12px;margin:6px 2px 0}
-#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(492px,calc(100% - 28px));padding:13px 16px;border-radius:14px;background:#05080f;border:1px solid #2d3a66;font-size:14px;box-shadow:0 8px 30px #000a;z-index:9}
-#toast.ok{border-color:var(--ok);color:var(--ok)} #toast.bad{border-color:var(--bad);color:var(--bad)}
-a{color:var(--b)}
-</style>
-</head>
-<body>
-<div class="top">
-  <div class="face"><svg viewBox="0 0 36 36"><circle cx="11" cy="14" r="4" fill="#22d3ee"/><circle cx="25" cy="14" r="4" fill="#22d3ee"/><path d="M10 25q8 7 16 0" stroke="#22d3ee" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div>
-  <div><h1>Khan Buddy</h1><p>Un desk buddy-a phone-la irundhu control pannu</p></div>
-</div>
-
-<div class="sec">Quick</div>
-<div class="grid">
-  <button class="tile" data-cmd="timer: 5"><span class="e">⏱️</span>5 min<small>timer</small></button>
-  <button class="tile" data-cmd="timer: 10"><span class="e">⏱️</span>10 min<small>timer</small></button>
-  <button class="tile" data-cmd="timer: 25"><span class="e">🍅</span>25 min<small>focus</small></button>
-  <button class="tile" data-cmd="lock: on"><span class="e">🔒</span>Lock<small>on</small></button>
-  <button class="tile" data-cmd="lock: off"><span class="e">🔓</span>Unlock<small>off</small></button>
-  <button class="tile red" data-cmd="alarm: off"><span class="e">🔕</span>Stop all<small>alarm + timer</small></button>
-  <button class="tile" data-cmd="water: on"><span class="e">💧</span>Water<small>reminders on</small></button>
-  <button class="tile" data-cmd="water: off"><span class="e">🚫</span>Water<small>reminders off</small></button>
-  <button class="tile red" data-cmd="timer: off"><span class="e">✖️</span>Cancel<small>timer</small></button>
-</div>
-
-<div class="sec">Custom timer</div>
-<div class="card"><div class="two" style="grid-template-columns:2fr 1fr"><input id="tmin" type="number" min="1" max="600" placeholder="minutes" style="margin:0"><button id="tgo" class="btn pri">Start</button></div></div>
-
-<div class="sec">Alarm / Reminder</div>
-<div class="card">
-  <input id="at" type="time">
-  <input id="atx" type="text" placeholder="text (optional)" maxlength="21">
-  <label class="chk"><input id="daily" type="checkbox"> Every day</label>
-  <div class="two"><button id="alarm" class="btn pri">⏰ Set alarm</button><button id="remind" class="btn">📝 Reminder</button></div>
-  <div class="note">Buddy-la max 4. Restart pannaa pogum.</div>
-</div>
-
-<div class="sec">Message</div>
-<div class="card">
-  <input id="mt" type="text" placeholder="title (optional)" maxlength="20">
-  <input id="mm" type="text" placeholder="Buddy screen-la enna kaattanum?">
-  <button id="msg" class="btn pri" style="width:100%">Send to Buddy</button>
-</div>
-
-<details>
-  <summary>Setup + location</summary>
-  <div class="card" style="margin-top:8px">
-    <input id="topic" type="password" placeholder="ntfy topic (secret)" autocomplete="off">
-    <input id="tok" type="password" placeholder="ntfy access token (only if 403)" autocomplete="off">
-    <div class="two"><button id="save" class="btn pri">Save topic</button><button id="test" class="btn">Test</button></div>
-    <div class="note">Topic un browser-la mattum save aagum. Yaarukum anuppaadhinga.</div>
-    <div style="height:14px"></div>
-    <input id="loc" type="text" placeholder="13.08, 80.27, Chennai">
-    <button id="locgo" class="btn" style="width:100%">📍 Send location</button>
-    <div class="note">Weather + prayer times indha idathukku maarum.</div>
-  </div>
-</details>
-<div class="note" style="margin-top:14px">Message ntfy.sh vazhiya pogum. Bank / OTP anuppaadhinga.</div>
-<div id="toast">Ready. Mudhalla Setup-la topic save pannu.</div>
-
-<script>
-var $=function(i){return document.getElementById(i)};
-var topic="";
-var tok="";
-try{topic=localStorage.getItem("buddy_topic")||"";tok=localStorage.getItem("buddy_tok")||""}catch(e){}
-$("topic").value=topic;$("tok").value=tok;
-if(!topic){document.querySelector("details").open=true}else{$("toast").textContent="Ready."}
-function say(t,c){var s=$("toast");s.textContent=t;s.className=c||""}
-async function send(text,title){
-  topic=$("topic").value.trim();
-  if(!topic){document.querySelector("details").open=true;say("Mudhalla topic save pannu.","bad");return}
-  var base="https://ntfy.sh/"+encodeURIComponent(topic);
-  var g=base+"/publish?message="+encodeURIComponent(text)+(title?("&title="+encodeURIComponent(title)):"");
-  var t=$("toast");
-  if(location.protocol==="https:"){            // normal way: works from an https site (e.g. GitHub Pages)
-    say("Anuppuren...");
-    try{
-      var tk=$("tok").value.trim();
-      var h={};if(tk)h["Authorization"]="Bearer "+tk;
-      var r=await fetch(base+(title?("?title="+encodeURIComponent(title)):""),{method:"POST",body:text,headers:h});
-      if(r.ok){say("\u2713 Sent: "+text,"ok")}else{var b="";try{b=await r.text()}catch(x){}say("Error "+r.status+" "+b.slice(0,90),"bad")}
-    }catch(e){say("Network error: "+String(e&&e.message||e),"bad")}
-    return;
-  }
-  var w=null;                                  // opened from a file: popup fallback
-  try{w=window.open(g,"ntfypub","width=340,height=220")}catch(e){}
-  if(w){setTimeout(function(){try{w.close()}catch(x){}},2500);t.className="ok";t.textContent="\u2713 Popup anuppiten: "+text}
-  else{t.className="bad";t.innerHTML='Popup block. <a href="'+g+'" target="_blank" rel="noopener">Idha tap pannu</a>.'}
-}
-$("save").onclick=function(){topic=$("topic").value.trim();try{localStorage.setItem("buddy_topic",topic);localStorage.setItem("buddy_tok",$("tok").value.trim());say("✓ Saved.","ok")}catch(e){say("Save aagala, irundhaalum use pannalam.","bad")}};
-$("test").onclick=function(){send("Dashboard connected","Dashboard")};
-document.querySelectorAll("[data-cmd]").forEach(function(b){b.onclick=function(){send(b.getAttribute("data-cmd"))}});
-$("tgo").onclick=function(){var n=parseInt($("tmin").value,10);if(!(n>=1&&n<=600)){say("1 to 600 minutes.","bad");return}send("timer: "+n)};
-function hm(){var v=$("at").value;if(!v){say("Time select pannu.","bad");return null}return v.replace(/^0/,"")}
-$("alarm").onclick=function(){var t=hm();if(!t)return;send("alarm: "+t+($("daily").checked?" daily":"")+" "+$("atx").value.trim())};
-$("remind").onclick=function(){var t=hm();if(!t)return;send("remind: "+t+($("daily").checked?" daily":"")+" "+$("atx").value.trim())};
-$("msg").onclick=function(){var m=$("mm").value.trim();if(!m){say("Message ezhudhu.","bad");return}
-  if(/^(timer|alarm|remind|lock|water|loc):/i.test(m)){say("Idhu command maadhiri irukku. Mela buttons use pannu.","bad");return}
-  send(m,$("mt").value.trim()||undefined)};
-$("locgo").onclick=function(){var l=$("loc").value.trim();if(!l){say("lat, lon ezhudhu.","bad");return}send("loc: "+l)};
-</script>
-</body>
-</html>
+<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><title>Khan Buddy Remote</title><style>*{box-sizing:border-box}body{margin:0;background:#0f1419;color:#e8edf2;font-family:system-ui,sans-serif;padding:14px;max-width:480px;margin:auto}h1{font-size:20px;margin:4px 0 12px}h1 small{color:#7d8a99;font-weight:400;font-size:13px}.c{background:#1a222c;border-radius:16px;padding:14px;margin-bottom:12px;display:none}.c.on{display:block}#tb{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;background:#0f1419;padding:8px 14px 10px;margin:0 -14px 6px;z-index:5;scrollbar-width:none}#tb::-webkit-scrollbar{display:none}#tb button{flex:0 0 auto;background:#1a222c;color:#9aa7b6;border:0;border-radius:20px;padding:9px 16px;font-size:14px;font-weight:600}#tb button.on{background:#1f6feb;color:#fff}.row{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.row::-webkit-scrollbar{display:none}.cl{font-size:11px;color:#7d8a99;margin:10px 0 5px;text-transform:uppercase;letter-spacing:.6px}.t{font-size:40px;font-weight:700;letter-spacing:1px}.t small{font-size:14px;color:#7d8a99;font-weight:400;margin-left:8px}.r{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid #26313d;font-size:15px}.r span{color:#7d8a99}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{grid-template-columns:1fr 1fr 1fr}.b{background:#26313d;color:#e8edf2;border:0;border-radius:12px;padding:13px 8px;font-size:15px}.b:active{background:#3a4b5d}.b.p{background:#1f6feb}.b.o{background:#2ea043}.b.x{background:#c0392b}h2{font-size:13px;color:#7d8a99;margin:0 0 8px;font-weight:600;text-transform:uppercase}input{width:100%;background:#0f1419;color:#e8edf2;border:1px solid #33414f;border-radius:10px;padding:13px;font-size:16px;margin-bottom:10px}.m{padding:9px 12px;border-radius:14px;margin:6px 0;max-width:88%;white-space:pre-wrap;font-size:15px}.u{background:#1f6feb;margin-left:auto}.a{background:#26313d}#log{max-height:300px;overflow:auto}.face{display:flex;flex-direction:column;align-items:center;padding:6px 0}#em{font-size:64px;line-height:1.1;animation:bn 2.4s ease-in-out infinite}@keyframes bn{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.06)}}#cap{color:#7d8a99;font-size:13px;margin-top:4px;min-height:16px}label.b{display:block}#pk button{flex:0 0 auto;background:#26313d;color:#e8edf2;border:0;border-radius:12px;padding:7px 4px;min-width:64px}#pk button:active{background:#1f6feb}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2ea043;color:#fff;padding:10px 18px;border-radius:20px;opacity:0;transition:.3s}</style><h1>Khan's AI Buddy <small>live</small></h1><div id=tb><button data-k=f>Face</button><button data-k=t>Tools</button><button data-k=c>Chat</button><button data-k=s>Studio</button><button data-k=r>Route</button><button data-k=x>React</button></div><div class='c face' data-t=f><div id=em>&#128522;</div><div id=cap></div><div id=pk style='width:100%;margin-top:8px'></div></div><div class=c data-t=f><div class=t id=ck>--:--</div><div class=r><span>Next prayer</span><b id=np>-</b></div><div class=r><span>Weather</span><b id=wx>-</b></div><div class=r><span>Wi-Fi</span><b id=wf>-</b></div><div class=r><span>Free RAM</span><b id=rm2>-</b></div><div class=r><span>Lock</span><b id=lk>-</b></div></div><div class=c data-t=t><h2>Timer</h2><div class='g g3'><button class='b p' onclick="go('timer: 5')">5 min</button><button class='b p' onclick="go('timer: 10')">10 min</button><button class='b p' onclick="go('timer: 25')">25 min</button></div><div style='height:10px'></div><button class='b x' onclick="go('alarm: off')">Stop all</button></div><div class=c data-t=t><h2>Control</h2><div class=g><button class='b ' onclick="go('lock: on')">Lock ON</button><button class='b ' onclick="go('lock: off')">Lock OFF</button><button class='b o' onclick="go('water: on')">Water ON</button><button class='b ' onclick="go('water: off')">Water OFF</button></div></div><div class=c data-t=t><h2>Sounds</h2><div class='g g3'><button class='b ' onclick="go('tune: 4')">Hello</button><button class='b ' onclick="go('tune: 0')">Happy</button><button class='b ' onclick="go('tune: 1')">Alert</button><button class='b ' onclick="go('tune: 3')">Calm</button><button class='b ' onclick="go('tune: 2')">Ping</button><button class='b ' onclick="go('tune: 5')">Prayer</button><button class='b ' onclick="go('tune: 6')">Welcome</button><button class='b ' onclick="go('tune: 7')">Bismillah</button><button class='b ' onclick="go('tune: 8')">Prayer call</button></div></div><div class=c data-t=c><h2>Chat with Buddy AI</h2><div id=log></div><div style='display:flex;gap:8px'><input id=cq placeholder='type here...' style='margin:0' onkeydown="if(event.key=='Enter')ch()"><button class='b p' style='padding:0 18px' onclick=ch()>Go</button></div><div style='height:6px'></div><button class=b style='width:100%;padding:8px;font-size:13px' onclick="fetch('/ask',{method:'POST',body:new URLSearchParams({q:'new'})});document.getElementById('log').innerHTML=''">New chat</button></div><div class=c data-t=c><h2>Ask on OLED / alarm / message</h2><input id=q placeholder='ask: question | tr: word | alarm: 6:30 | msg:Title|text'><button class='b p' style='width:100%' onclick="go(document.getElementById('q').value)">Send</button></div><div class=c data-t=s><h2>Studio - photo to dots</h2><canvas id=pv width=128 height=64 style='width:100%;image-rendering:pixelated;background:#000;border-radius:8px'></canvas><div class=g style='margin-top:8px'><button class=b onclick="document.getElementById('fp').click()">Choose photo</button><button class=b onclick="document.getElementById('cam').click()">Take photo</button></div><input id=fp type=file accept='image/*' hidden onchange='ld(this.files[0])'><input id=cam type=file accept='image/*' capture=environment hidden onchange='ld(this.files[0])'><div style='font-size:11px;color:#7d8a99;margin:6px 0 10px'>Camera opens on phone. On PC it opens a file picker.</div><div class=cl style='margin-top:4px'>Size and position</div><select id=fm onchange='rd()' style='width:100%;background:#0f1419;color:#e8edf2;border:1px solid #33414f;border-radius:10px;padding:11px;font-size:15px;margin-bottom:8px'><option value=fill>Fill screen (crop edges)</option><option value=fit>Fit whole picture</option><option value=str>Stretch</option></select><div style='display:flex;justify-content:space-between;font-size:13px;color:#7d8a99'><span>Zoom</span></div><input type=range id=zm min=50 max=300 value=100 oninput='rd()' style='padding:0;margin:0 0 8px'><div style='display:flex;justify-content:space-between;font-size:13px;color:#7d8a99'><span>Move left / right</span></div><input type=range id=px min=-100 max=100 value=0 oninput='rd()' style='padding:0;margin:0 0 8px'><div style='display:flex;justify-content:space-between;font-size:13px;color:#7d8a99'><span>Move up / down</span></div><input type=range id=py min=-100 max=100 value=0 oninput='rd()' style='padding:0;margin:0 0 8px'><div class='g g3' style='margin-bottom:6px'><button class=b style='padding:10px 2px;font-size:13px' onclick='rt()'>Rotate</button><button class=b style='padding:10px 2px;font-size:13px' onclick='fl()'>Flip</button><button class=b style='padding:10px 2px;font-size:13px' onclick='rz()'>Reset</button></div><div class=cl>Look</div><select id=st onchange='rd()' style='width:100%;background:#0f1419;color:#e8edf2;border:1px solid #33414f;border-radius:10px;padding:11px;font-size:15px;margin-bottom:8px'><option value=fs>Dots - smooth</option><option value=bay>Dots - pattern</option><option value=hard>Hard black and white</option></select><div style='display:flex;justify-content:space-between;font-size:13px;color:#7d8a99'><span>Brightness</span></div><input type=range id=br min=-80 max=80 value=0 oninput='rd()' style='padding:0;margin:0 0 8px'><div style='display:flex;justify-content:space-between;font-size:13px;color:#7d8a99'><span>Contrast</span></div><input type=range id=ct min=5 max=30 value=12 oninput='rd()' style='padding:0;margin:0 0 8px'><label style='display:block;margin:6px 0'><input type=checkbox id=sh checked onchange='rd()' style='width:auto;margin:0 8px 0 0'>Sharpen edges</label><label style='display:block;margin:6px 0'><input type=checkbox id=iv onchange='rd()' style='width:auto;margin:0 8px 0 0'>Swap black and white</label><div class=g><button class='b p' onclick='pp(0)'>Show on Buddy</button><button class=b onclick='pp(1)'>Save on Buddy</button><button class=b onclick="go('pic: show')">Show saved</button><button class=b onclick="go('pic: off')">Close</button></div></div><div class=c data-t=r><h2>Route - turn by turn</h2><div class='g g3' id=rb><button class=b onclick="rs('left')">&#8592;<br><small>Left</small></button><button class=b onclick="rs('straight')">&#8593;<br><small>Straight</small></button><button class=b onclick="rs('right')">&#8594;<br><small>Right</small></button><button class=b onclick="rs('uturn')">&#8630;<br><small>U-turn</small></button><button class=b onclick="rs('round')">&#10227;<br><small>Roundabout</small></button><button class=b onclick="rs('arrived')">&#9873;<br><small>Arrived</small></button></div><div style='height:10px'></div><input id=rm type=number placeholder='distance in metres' value=250><input id=rst placeholder='street name' value='Anna Salai'><div class=g><button class='b p' onclick='rg()'>Send to Buddy</button><button class='b x' onclick="go('route: stop')">Stop route</button></div></div><div class=c data-t=x><h2>Reactions</h2><div class=g id=rpb style='grid-template-columns:1fr 1fr 1fr 1fr;gap:6px'><button class=b style='padding:10px 2px;font-size:13px' onclick='rp(0)'>Calm</button><button class=b style='padding:10px 2px;font-size:13px' onclick='rp(1)'>Balanced</button><button class=b style='padding:10px 2px;font-size:13px' onclick='rp(2)'>Playful</button><button class=b style='padding:10px 2px;font-size:13px' onclick='rp(3)'>Grumpy</button></div><div style='margin-top:10px;font-size:13px;color:#7d8a99'>How often: <b id=rvl></b></div><input type=range id=re min=20 max=600 step=10 value=120 oninput='rv()' style='padding:0;margin:0 0 6px'><label style='display:block;margin:6px 0'><input type=checkbox id=rsn checked style='width:auto;margin:0 8px 0 0'>Sounds with reactions</label><label style='display:block;margin:6px 0'><input type=checkbox id=rlo checked style='width:auto;margin:0 8px 0 0'>Sulks when ignored, cheers up when you return</label><label style='display:block;margin:6px 0'><input type=checkbox id=rgr checked style='width:auto;margin:0 8px 0 0'>Greets on the hour</label><label style='display:block;margin:6px 0'><input type=checkbox id=ran checked style='width:auto;margin:0 8px 0 0'>Show reactions on any screen</label><div style='text-align:center;margin:16px'><a href='#' onclick='chg();return false' style='color:#7d8a99;font-size:12px'>change link</a></div><script>
+var H=localStorage.getItem('fbh'),P=localStorage.getItem('fbp');
+function chg(){var h=prompt('Firebase host (no https://)',H||''),p=prompt('Firebase path',P||'');if(h&&p){localStorage.setItem('fbh',h.replace(/^https?:\/\//,'').replace(/\/+$/,''));localStorage.setItem('fbp',p.replace(/^\/+|\/+$/g,''));location.reload()}}
+if(!H||!P){chg()}
+var B='https://'+H+'/'+P,_f=window.fetch.bind(window);
+function R(t){return Promise.resolve(new Response(t))}
+function push(s){return _f(B+'.json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(s)})}
+function rd1(k){return _f(B+'/_o/'+k+'.json').then(function(r){return r.json()})}
+window.fetch=function(u,o){
+  if(typeof u!=='string'||u.charAt(0)!=='/')return _f(u,o);
+  var b=o&&o.body;
+  if(u=='/cmd'){return push(b.get('c')).then(function(){return new Response('ok')})}
+  if(u=='/pic'){return push('web:pic|'+b.get('s')+'|'+b.get('d')).then(function(){return new Response('ok')})}
+  if(u=='/mood'){return rd1('m').then(function(j){return new Response(j||'0|')})}
+  if(u=='/ask'){var q=b.get('q');if(q=='new'){return push('web:new').then(function(){return new Response('New chat started')})}
+    var id=Date.now().toString(36);
+    return push('web:ask|'+id+'|'+q).then(function(){return new Promise(function(ok){var n=0;var iv=setInterval(function(){n++;rd1('a').then(function(j){if(j&&j.id==id){clearInterval(iv);ok(new Response(j.t))}else if(n>40){clearInterval(iv);ok(new Response('No answer. Buddy offline?'))}}).catch(function(){})},1500)})})}
+  return _f(u,o)};
+function hb(){_f(B+'/_o/hb.json',{method:'PUT',body:String(Date.now())}).catch(function(){})}
+function inf(){rd1('i').then(function(s){if(!s)return;var a=s.split('|'),g=function(i,v){document.getElementById(i).textContent=v||'-'};g('ck',a[0]);g('np',a[1]);g('wx',a[2]);g('wf',a[3]);g('rm2',a[4]);g('lk',a[5])}).catch(function(){})}
+hb();setInterval(hb,20000);setInterval(inf,10000);setTimeout(inf,3000);
+</script><div id=toast></div><script>function go(c){if(!c)return;var f=new URLSearchParams();f.append('c',c);fetch('/cmd',{method:'POST',body:f}).then(function(){t('Sent: '+c)}).catch(function(){t('Failed')})}function ch(){var i=document.getElementById('cq'),q=i.value.trim();if(!q)return;i.value='';var l=document.getElementById('log');var u=document.createElement('div');u.className='m u';u.textContent=q;l.appendChild(u);var r=document.createElement('div');r.className='m a';r.textContent='...';l.appendChild(r);l.scrollTop=l.scrollHeight;var f=new URLSearchParams();f.append('q',q);fetch('/ask',{method:'POST',body:f}).then(function(x){return x.text()}).then(function(x){r.textContent=x;l.scrollTop=l.scrollHeight}).catch(function(){r.textContent='Failed'})}var IMG=null,BITS=new Uint8Array(1024),ROT=0,FLP=0,BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];function gv(i){return document.getElementById(i).value}function ld(f){if(!f)return;var im=new Image();im.onload=function(){var m=Math.max(im.width,im.height),k=m>600?600/m:1,c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);IMG=c;rz()};im.src=URL.createObjectURL(f)}function rt(){ROT=(ROT+1)%4;rd()}function fl(){FLP^=1;rd()}function rz(){ROT=0;FLP=0;document.getElementById('zm').value=100;document.getElementById('px').value=0;document.getElementById('py').value=0;rd()}function rd(){if(!IMG)return;var c=document.getElementById('pv'),x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.fillStyle='#000';x.fillRect(0,0,128,64);var iw=IMG.width,ih=IMG.height;if(ROT%2){var q=iw;iw=ih;ih=q}var fm=gv('fm'),sx,sy,r;if(fm=='fill'){r=Math.max(128/iw,64/ih);sx=sy=r}else if(fm=='fit'){r=Math.min(128/iw,64/ih);sx=sy=r}else{sx=128/iw;sy=64/ih}var z=gv('zm')/100;sx*=z;sy*=z;x.save();x.translate(64+gv('px')*1.28,32+gv('py')*0.64);x.scale(sx,sy);x.rotate(ROT*Math.PI/2);if(FLP)x.scale(-1,1);x.drawImage(IMG,-IMG.width/2,-IMG.height/2);x.restore();var d=x.getImageData(0,0,128,64),p=d.data,g=new Float32Array(8192),i,y,xx;for(i=0;i<8192;i++)g[i]=0.299*p[i*4]+0.587*p[i*4+1]+0.114*p[i*4+2];if(document.getElementById('sh').checked){var o=Float32Array.from(g);for(y=1;y<63;y++)for(xx=1;xx<127;xx++){i=y*128+xx;var bl=(o[i-1]+o[i+1]+o[i-128]+o[i+128]+4*o[i])/8;g[i]=o[i]+1.5*(o[i]-bl)}}var b=+gv('br'),k=gv('ct')/10,stl=gv('st'),inv=document.getElementById('iv').checked;for(i=0;i<8192;i++)g[i]=(g[i]-128)*k+128+b;BITS=new Uint8Array(1024);for(y=0;y<64;y++)for(xx=0;xx<128;xx++){i=y*128+xx;var ov=g[i],n;if(stl=='bay')n=ov>(BY[(y&3)*4+(xx&3)]+0.5)*16?255:0;else if(stl=='hard')n=ov<128?0:255;else{n=ov<128?0:255;var e=ov-n;if(xx<127)g[i+1]+=e*7/16;if(y<63){if(xx>0)g[i+127]+=e*3/16;g[i+128]+=e*5/16;if(xx<127)g[i+129]+=e/16}}var on=n>127;if(inv)on=!on;p[i*4]=p[i*4+1]=p[i*4+2]=on?255:0;p[i*4+3]=255;if(on)BITS[y*16+(xx>>3)]|=1<<(xx&7)}x.putImageData(d,0,0)}function pp(s){if(!IMG){t('Choose a photo first');return}var a=[];for(var i=0;i<1024;i++)a.push(('0'+BITS[i].toString(16)).slice(-2));var f=new URLSearchParams();f.append('d',a.join(''));f.append('s',s);fetch('/pic',{method:'POST',body:f}).then(function(){t(s?'Saved on Buddy':'Sent to Buddy')}).catch(function(){t('Failed')})}var RD='right',RN=['left','straight','right','uturn','round','arrived'];function rs(d){RD=d;var b=document.querySelectorAll('#rb button');for(var i=0;i<b.length;i++)b[i].className='b'+(RN[i]==d?' p':'')}function rg(){go('route: '+RD+'|'+document.getElementById('rm').value+'|'+document.getElementById('rst').value)}function rp(n){RP=n;var b=document.querySelectorAll('#rpb button');for(var i=0;i<b.length;i++)b[i].className='b'+(i==n?' p':'');b[i-1]&&0}function rv(){document.getElementById('rvl').textContent=document.getElementById('re').value+' s'}function rsave(){var q=function(i){return document.getElementById(i).checked?1:0};go('react: '+RP+'|'+document.getElementById('re').value+'|'+q('rsn')+'|'+q('rlo')+'|'+q('rgr')+'|'+q('ran'))}var RP=1;var CT=[0,21,25,30,32,34],CN=['Emotions','Actions','Tech','Characters','Games'],FN=['Happy','Sleepy','Sad','Angry','Love','Wink','Excited','Laughing','Cool','Shocked','Thinking','Confused','Crying','Dizzy','Smug','Blush','Uwu','Star eyes','Pout','Hot','Calm','Heartbeat','Equalizer','Yawn','Roll eyes','Loading','Radar','Scanner','Matrix','Glitch','Cat','Ghost','Pong','Pacman',];var EM=[0x1F60A,0x1F634,0x1F622,0x1F620,0x1F60D,0x1F609,0x1F929,0x1F606,0x1F60E,0x1F631,0x1F914,0x1F615,0x1F62D,0x1F635,0x1F60F,0x1F633,0x1F970,0x1F31F,0x1F624,0x1F975,0x1F60C,0x1F493,0x1F4CA,0x1F971,0x1F644,0x23F3,0x1F4E1,0x1F50D,0x1F4BB,0x1F47E,0x1F431,0x1F47B,0x1F3D3,0x1F579];function pk(){var d=document.getElementById('pk');d.innerHTML='';for(var c=0;c<5;c++){var hd=document.createElement('div');hd.className='cl';hd.textContent=CN[c];d.appendChild(hd);var rw=document.createElement('div');rw.className='row';for(var i=CT[c];i<CT[c+1];i++){var b=document.createElement('button');var s=document.createElement('div');s.style.fontSize='24px';s.textContent=String.fromCodePoint(EM[i]);var n=document.createElement('div');n.style.cssText='font-size:10px;color:#9aa7b6';n.textContent=FN[i];b.appendChild(s);b.appendChild(n);b.onclick=(function(k){return function(){document.getElementById('em').textContent=String.fromCodePoint(EM[k]);document.getElementById('cap').textContent=FN[k];go('mood: '+k)}})(i);rw.appendChild(b)}d.appendChild(rw)}var a=document.createElement('button');a.textContent='Auto (let Buddy decide)';a.style.cssText='width:100%;margin-top:10px;padding:11px;font-size:14px';a.onclick=function(){go('mood: -1');setTimeout(fm,500)};d.appendChild(a)}pk();function fm(){fetch('/mood').then(function(x){return x.text()}).then(function(x){var a=x.split('|'),n=+a[0];document.getElementById('em').textContent=String.fromCodePoint(EM[n]||EM[0]);document.getElementById('cap').textContent=(FN[n]||'')+(a[1]?' - '+a[1]:'')}).catch(function(){})}setInterval(fm,2000);fm();function t(m){var e=document.getElementById('toast');e.textContent=m;e.style.opacity=1;setTimeout(function(){e.style.opacity=0},1800)}function tab(k){var b=document.querySelectorAll('#tb button'),i;for(i=0;i<b.length;i++)b[i].className=b[i].dataset.k==k?'on':'';var c=document.querySelectorAll('.c');for(i=0;i<c.length;i++)c[i].className='c'+(c[i].dataset.t==k?' on':'');try{history.replaceState(0,'','#'+k)}catch(e){}}var tbs=document.querySelectorAll('#tb button');for(var ti=0;ti<tbs.length;ti++)tbs[ti].onclick=function(){tab(this.dataset.k)};tab((location.hash||'#f').slice(1)||'f');rs('right');rp(RP);rv();</script>
